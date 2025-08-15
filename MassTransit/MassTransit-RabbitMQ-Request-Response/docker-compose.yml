@@ -1,0 +1,49 @@
+services:
+  newsletter-api:
+    image: ${DOCKER_REGISTRY-}newsletter-api
+    container_name: Newsletter.Api
+    depends_on:
+      newsletter-mq:
+          condition: service_healthy
+    build:
+      context: .
+      dockerfile: Src/Newsletter.Api/Dockerfile
+    environment:
+       - ASPNETCORE_HTTP_PORTS=8080
+    ports:
+     - 5001:8080
+
+  newsletter-reporting-api: 
+    image: ${DOCKER_REGISTRY-}newsletter-reporting-api
+    container_name: Newsletter.Reporting.Api
+    depends_on:
+      newsletter-mq:
+          condition: service_healthy
+    build: 
+     context: . 
+     dockerfile: Src/Newsletter.Reporting.Api/Dockerfile
+    ports:
+      - 6001:443
+   
+  newsletter-mq: 
+   image: rabbitmq:3-management 
+   container_name: Newsletter.RabbitMq
+   hostname: newsletter-mq 
+   ports:
+     - 5672:5672
+     - 15672:15672  # Management UI
+   volumes:
+    - ./containers/queue/data/:/var/lib/rabbitmq
+    - ./containers/queue/log/:/var/log/rabbitmq
+   environment:
+     RABBITMQ_DEFAULT_USER: guest
+     RABBITMQ_DEFAULT_PASS: guest
+   healthcheck:
+    # use the flag --erlang-cookie if setting the erlang 
+    # cookie was necessary (comment by red-riding-hood)
+    # test: rabbitmq-diagnostics -q ping --erlang-cookie "mycookie"
+    test: rabbitmq-diagnostics -q ping
+    interval: 30s
+    timeout: 10s
+    retries: 5
+    start_period: 10s

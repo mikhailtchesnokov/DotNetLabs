@@ -1,0 +1,9 @@
+@TestApi_HostAddress = http://localhost:5001
+
+POST {{TestApi_HostAddress}}/articles/
+Content-Type: application/json
+
+{
+    "Name" : "MyArticle"
+}
+###
